@@ -1,0 +1,26 @@
+{
+  "corpus": 46,
+  "samples": 20,
+  "results": [
+    {
+      "method": "纯词频余弦（无 IDF）",
+      "hit1": 17,
+      "hit3": 17,
+      "pos": 17,
+      "rate1": 1.0,
+      "rate3": 1.0,
+      "wrong": 3,
+      "miss": 0
+    },
+    {
+      "method": "TF-IDF（含 IDF）",
+      "hit1": 17,
+      "hit3": 17,
+      "pos": 17,
+      "rate1": 1.0,
+      "rate3": 1.0,
+      "wrong": 3,
+      "miss": 0
+    }
+  ]
+}
