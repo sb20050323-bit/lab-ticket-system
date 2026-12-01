@@ -1,0 +1,42 @@
+server:
+  port: 8080
+  servlet:
+    session:
+      timeout: 8h
+
+spring:
+  application:
+    name: lab-ticket-system
+  datasource:
+    url: jdbc:mysql://127.0.0.1:3306/ticketdb?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false
+    username: root
+    password: "123456"
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: 10
+  jpa:
+    hibernate:
+      ddl-auto: none          # 表结构由 sql/01-schema.sql 决定，避免框架擅自改表
+    open-in-view: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect
+        format_sql: false
+    show-sql: false
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 20MB
+  jackson:
+    time-zone: Asia/Shanghai
+    date-format: yyyy-MM-dd HH:mm:ss
+
+lab:
+  upload-dir: ./data/uploads
+  attachment-ext: pdf,doc,docx,xls,xlsx,jpg,jpeg,png,txt
+  max-attachment-bytes: 5242880
+
+logging:
+  level:
+    root: INFO
+    com.lab.ticket: INFO

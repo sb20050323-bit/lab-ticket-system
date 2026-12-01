@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Maven 镜像配置（本机使用）。
+
+  用法：
+    mvn -s maven-settings.xml -Dmaven.repo.local=.m2repo clean package
+  说明：
+    1) 默认走阿里云公共仓库，国内下载速度明显快于 Maven 中央仓库；
+    2) -Dmaven.repo.local=.m2repo 把依赖缓存放在项目目录内，便于整包拷贝与离线演示；
+    3) 如使用内网 Nexus，把 <url> 改成内网地址即可。
+-->
+<settings xmlns="http://maven.apache.org/SETTINGS/1.2.0"
+          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:schemaLocation="http://maven.apache.org/SETTINGS/1.2.0 https://maven.apache.org/xsd/settings-1.2.0.xsd">
+  <mirrors>
+    <mirror>
+      <id>aliyun-public</id>
+      <name>Aliyun Public Repository</name>
+      <url>https://maven.aliyun.com/repository/public</url>
+      <mirrorOf>*</mirrorOf>
+    </mirror>
+  </mirrors>
+</settings>

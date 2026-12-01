@@ -1,0 +1,19 @@
+# 构建产物与本地缓存
+target/
+frontend/node_modules/
+frontend/dist/
+.m2repo/
+.npm-cache/
+.tmp/
+data/uploads/
+
+# 运行期数据
+*.log
+*.jar
+!target/lab-ticket-system.jar
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.DS_Store
