@@ -9,8 +9,8 @@
 
 ```powershell
 cd "F:\实验室工单系统\02-系统-Java"
-.\start-mysql.bat        # 1) 启动便携版 MySQL（窗口保持打开）
-.\start-app.bat          # 2) 启动系统，自动打开 http://127.0.0.1:8080/
+.\一键启动.bat           # 一步到位：起数据库 + 起系统 + 打开浏览器（约 20 秒）
+# 也可分步：.\start-mysql.bat 再 .\start-app.bat
 ```
 
 首次部署需先建库并载入教学数据（只需一次）：
