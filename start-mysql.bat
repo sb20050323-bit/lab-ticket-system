@@ -1,12 +1,21 @@
 @echo off
-REM å¯åŠ¨ä¾¿æºç‰ˆ MySQL 8.0.29ï¼ˆF:\MySQLï¼Œæ•°æ®ç›®å½• F:\MySQL\dataï¼Œç«¯å£ 3306ï¼‰
-REM é¦–æ¬¡è¿è¡Œå‰è‹¥æœªåˆå§‹åŒ–ï¼Œè¯·åœ¨å‘½ä»¤è¡Œæ‰‹åŠ¨æ‰§è¡Œä¸€æ¬¡ï¼š
-REM   F:\MySQL\8.0.29\mysql-8.0.29-winx64\bin\mysqld.exe --defaults-file=F:\MySQL\my.ini --initialize-insecure --console
-
+chcp 936 >nul
 title MySQL 8.0.29 (lab-ticket-system)
-echo Starting MySQL on port 3306 ...
-echo Data directory: F:\MySQL\data
-echo Close this window to stop MySQL.
+set MYSQLD=F:\MySQL\8.0.29\mysql-8.0.29-winx64\bin\mysqld.exe
+
+netstat -ano | findstr /c:":3306" | findstr /c:"LISTENING" >nul 2>&1
+if not errorlevel 1 (
+  echo [i] Êý¾Ý¿âÒÑ¾­ÔÚÔËÐÐ£¨¶Ë¿Ú 3306£©£¬ÎÞÐèÖØ¸´Æô¶¯¡£
+  echo     ÈçÐèÖØÆô£ºÏÈ¹Ø±ÕÒÑÓÐµÄ MySQL ´°¿Ú£¬ÔÙÔËÐÐ±¾ÎÄ¼þ¡£
+  timeout /t 5 >nul
+  exit /b 0
+)
+
+echo ÕýÔÚÆô¶¯ MySQL 8.0.29
+echo   ¶Ë¿Ú 3306£¬Êý¾ÝÄ¿Â¼ F:\MySQL\data
+echo   Çë±£³Ö±¾´°¿Ú´ò¿ª£»¹Ø±Õ´°¿Ú¼´Í£Ö¹Êý¾Ý¿â¡£
 echo.
-"F:\MySQL\8.0.29\mysql-8.0.29-winx64\bin\mysqld.exe" --defaults-file="F:\MySQL\my.ini" --console
-pause
+"%MYSQLD%" --defaults-file="F:\MySQL\my.ini" --console
+echo.
+echo [i] MySQL ÒÑÍ£Ö¹¡£°´ÈÎÒâ¼ü¹Ø±Õ´°¿Ú¡£
+pause >nul

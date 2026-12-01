@@ -1,20 +1,65 @@
 @echo off
-REM å¯åŠ¨å®žéªŒå®¤å®¢æˆ·å’¨è¯¢ä¸ŽæœåŠ¡å·¥å•ç®¡ç†ç³»ç»Ÿï¼ˆSpring Bootï¼Œå†…åµŒ Tomcatï¼‰
-REM ç”¨æ³•ï¼šåŒå‡»æœ¬æ–‡ä»¶ï¼›æˆ–åœ¨å‘½ä»¤è¡Œæ‰§è¡Œ start-app.bat [ç«¯å£]
-setlocal
-set JAR=%~dp0target\lab-ticket-system.jar
+chcp 936 >nul
+title ÊµÑéÊÒ¿Í»§×ÉÑ¯Óë·þÎñ¹¤µ¥¹ÜÀíÏµÍ³£¨Spring Boot£©
+setlocal enabledelayedexpansion
+set "BASE=%~dp0"
+set "JAR=%BASE%target\lab-ticket-system.jar"
+set "JAVA=F:\JDK\21.0.2\jdk-21.0.2\bin\java.exe"
+
 if not exist "%JAR%" (
-  echo [ERROR] æœªæ‰¾åˆ° %JAR%
-  echo è¯·å…ˆæ‰§è¡Œ build.bat æž„å»ºï¼Œæˆ–ä½¿ç”¨å·²æž„å»ºå¥½çš„ jarã€‚
+  echo [X] ÕÒ²»µ½ %JAR%
+  echo     ÇëÏÈÔËÐÐ build.bat ¹¹½¨£¬»ò¸ÄÓÃÒÑ¹¹½¨ºÃµÄ jar¡£
   pause
   exit /b 1
 )
-set PORT=%1
-if "%PORT%"=="" set PORT=8080
-if not exist "%~dp0.tmp" mkdir "%~dp0.tmp"
-if not exist "%~dp0data\uploads" mkdir "%~dp0data\uploads"
+if not exist "%JAVA%" (
+  echo [X] ÕÒ²»µ½ JDK£º%JAVA%
+  pause
+  exit /b 1
+)
+if not exist "%BASE%.tmp" mkdir "%BASE%.tmp" >nul 2>&1
+if not exist "%BASE%data\uploads" mkdir "%BASE%data\uploads" >nul 2>&1
 
-echo Starting lab-ticket-system on http://127.0.0.1:%PORT%/ ...
-start "" http://127.0.0.1:%PORT%/
-"F:\JDK\21.0.2\jdk-21.0.2\bin\java.exe" -Djava.io.tmpdir="%~dp0.tmp" -Dfile.encoding=UTF-8 -Dserver.port=%PORT% -jar "%JAR%"
-pause
+netstat -ano | findstr /c:":3306" | findstr /c:"LISTENING" >nul 2>&1
+if errorlevel 1 (
+  echo [!] Êý¾Ý¿âÎ´ÔËÐÐ£¬ÕýÔÚ´ò¿ª MySQL ´°¿Ú ...
+  start "MySQL 8.0.29" "%BASE%start-mysql.bat"
+  echo     µÈ´ýÊý¾Ý¿â¾ÍÐ÷ ...
+  timeout /t 12 >nul
+)
+
+curl -s -o nul -f http://127.0.0.1:8080/ >nul 2>&1
+if not errorlevel 1 (
+  echo [i] ÏµÍ³ÒÑ¾­ÔÚÔËÐÐ£¬ÕýÔÚ´ò¿ªä¯ÀÀÆ÷£ºhttp://127.0.0.1:8080/
+  start "" http://127.0.0.1:8080/
+  timeout /t 3 >nul
+  exit /b 0
+)
+
+set "PORT=%~1"
+if "%PORT%"=="" set "PORT=8080"
+set "CHOSEN="
+for /l %%P in (%PORT%,1,8099) do (
+  if not defined CHOSEN (
+    netstat -ano | findstr /c:":%%P" | findstr /c:"LISTENING" >nul 2>&1
+    if errorlevel 1 set "CHOSEN=%%P"
+  )
+)
+if not defined CHOSEN (
+  echo [X] 8080~8099 ¶Ë¿Ú¶¼±»Õ¼ÓÃ£¬ÇëÏÈ¹Ø±ÕÕ¼ÓÃ³ÌÐò£¬»òÓÃ start-app.bat 8090 Ö¸¶¨¶Ë¿Ú¡£
+  pause
+  exit /b 1
+)
+if not "%CHOSEN%"=="%PORT%" (
+  echo [!] ¶Ë¿Ú %PORT% ±»ÆäËû³ÌÐòÕ¼ÓÃ£¬¸ÄÓÃ %CHOSEN%
+)
+
+echo ÕýÔÚÆô¶¯ÏµÍ³£ºhttp://127.0.0.1:!CHOSEN!/
+echo   £¨±¾´°¿ÚÊÇ·þÎñ±¾Ìå£¬¹Ø±Õ´°¿Ú¼´Í£Ö¹ÏµÍ³£©
+echo.
+start "" cmd /c "timeout /t 9 >nul & start http://127.0.0.1:!CHOSEN!/"
+"%JAVA%" -Djava.io.tmpdir="%BASE%.tmp" -Dfile.encoding=UTF-8 -Dserver.port=!CHOSEN! -jar "%JAR%"
+
+echo.
+echo [i] ÏµÍ³ÒÑÍ£Ö¹¡£°´ÈÎÒâ¼ü¹Ø±Õ´°¿Ú¡£
+pause >nul
