@@ -21,7 +21,7 @@ $mysql = "F:\MySQL\8.0.29\mysql-8.0.29-winx64\bin\mysql.exe"
 & $mysql -u root -p123456 -h 127.0.0.1 --default-character-set=utf8mb4 -e "source sql/02-teaching-data.sql"
 ```
 
-演示账号（口令统一 `123456`）：`cus01`~`cus04`（客户）、`agt01`/`agt02`（客服）、`eng01`~`eng03`（业务人员）、`rev01`（知识审核）、`adm01`（管理员）。
+演示账号（密码统一 `123456`，登录页已标注姓名）：`cus01` 赵工、`cus02` 钱主任、`cus03` 孙老师、`cus04` 李经理（客户）；`agt01` 张丽、`agt02` 周敏（客服）；`eng01` 王强、`eng02` 李敏、`eng03` 陈磊（业务人员）；`rev01` 刘洋（知识审核）；`adm01` 系统管理员（管理员）。
 
 ## 功能对照（题目要求）
 

@@ -18,8 +18,10 @@
       </form>
       <div class="hint">
         演示账号（密码统一 <code>123456</code>）：<br />
-        客户 <code>cus01</code>~<code>cus04</code> · 客服 <code>agt01</code>/<code>agt02</code><br />
-        业务 <code>eng01</code>~<code>eng03</code> · 审核 <code>rev01</code> · 管理员 <code>adm01</code>
+        <b>客户</b> <code>cus01</code> 赵工 · <code>cus02</code> 钱主任 · <code>cus03</code> 孙老师 · <code>cus04</code> 李经理<br />
+        <b>客服</b> <code>agt01</code> 张丽 · <code>agt02</code> 周敏<br />
+        <b>业务人员</b> <code>eng01</code> 王强（材料室） · <code>eng02</code> 李敏（化学室） · <code>eng03</code> 陈磊（微生物室）<br />
+        <b>知识审核</b> <code>rev01</code> 刘洋 · <b>管理员</b> <code>adm01</code> 系统管理员
       </div>
     </div>
   </div>
