@@ -1,32 +1,33 @@
 @echo off
-REM ä¸€é”®æ„å»ºï¼šå‰ç«¯ï¼ˆVue3 + Viteï¼‰æ‰“åŒ… â†’ åç«¯ï¼ˆSpring Bootï¼‰æ‰“åŒ…æˆå¯æ‰§è¡Œ jar
+chcp 936 >nul
+title ¹¹½¨ ¡¤ ÊµÑéÊÒ¹¤µ¥ÏµÍ³
 setlocal
-set PROJ=%~dp0
-set JAVA_HOME=F:\JDK\21.0.2\jdk-21.0.2
-set MVN=F:\Maven\3.9.11\apache-maven-3.9.11\bin\mvn.cmd
+set "PROJ=%~dp0"
+set "JAVA_HOME=F:\JDK\21.0.2\jdk-21.0.2"
+set "MVN=F:\Maven\3.9.11\apache-maven-3.9.11\bin\mvn.cmd"
 
-echo [1/2] æ„å»ºå‰ç«¯ ...
+echo [1/2] ¹¹½¨Ç°¶Ë ...
 cd /d "%PROJ%frontend"
 if not exist node_modules (
-  echo   å®‰è£…å‰ç«¯ä¾èµ– ...
-  set npm_config_registry=https://registry.npmmirror.com
+  echo   °²×°Ç°¶ËÒÀÀµ ...
+  set "npm_config_registry=https://registry.npmmirror.com"
   call npm install --ignore-scripts --no-audit --no-fund
 )
 call node node_modules\vite\bin\vite.js build
 if errorlevel 1 (
-  echo [ERROR] å‰ç«¯æ„å»ºå¤±è´¥
+  echo [X] Ç°¶Ë¹¹½¨Ê§°Ü
   pause
   exit /b 1
 )
 
-echo [2/2] æ„å»ºåç«¯ ...
+echo [2/2] ¹¹½¨ºó¶Ë ...
 cd /d "%PROJ%"
 call "%MVN%" -B -s maven-settings.xml -Dmaven.repo.local="%PROJ%.m2repo" -DskipTests package
 if errorlevel 1 (
-  echo [ERROR] åç«¯æ„å»ºå¤±è´¥
+  echo [X] ºó¶Ë¹¹½¨Ê§°Ü
   pause
   exit /b 1
 )
 echo.
-echo æ„å»ºå®Œæˆï¼š%PROJ%target\lab-ticket-system.jar
+echo ¹¹½¨Íê³É£º%PROJ%target\lab-ticket-system.jar
 pause
