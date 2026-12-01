@@ -301,6 +301,39 @@ def main():
                   f"差 {abs((summary['avgHandleHours'] or 0) - (manual_avg or 0)):.2f}",
                   abs((summary["avgHandleHours"] or 0) - (manual_avg or 0)) < 0.02)
 
+    # --------------------------------------------- 10 附件上传/下载与越权下载
+    import hashlib
+    import io
+
+    t_att = api(agent, "post", "/api/tickets", json={
+        "subject": "联调测试：附件上传与下载",
+        "questionText": "附件联调测试：随咨询上传样品清单与包装说明，用于验证附件链路。",
+        "category": "送样与委托", "priority": "NORMAL", "channel": "EMAIL",
+        "customerId": customer_id, "dedupKey": f"att-{datetime.now().strftime('%H%M%S')}",
+    }).json()
+    body = "样品清单：1 瓶 500mL；包装说明：防漏防震\n".encode("utf-8")
+    up = agent.post(f"{BASE}/api/tickets/{t_att['id']}/attachments",
+                    files={"file": ("样品清单.txt", io.BytesIO(body), "text/plain")})
+    att = up.json() if up.status_code == 200 else {}
+    ok_all &= rec("K-01", "附件", "上传合法附件（txt）", "200 且元数据入库",
+                  f"{att.get('filename')}，{att.get('sizeBytes')} 字节", up.status_code == 200)
+    meta_att = api(agent, "get", f"/api/tickets/{t_att['id']}/attachments").json()
+    ok_all &= rec("K-02", "附件", "附件元数据（大小与 SHA-256）", "大小一致且摘要非空",
+                  f"大小 {meta_att[0]['sizeBytes']}，摘要 {meta_att[0]['sha256'][:12]}…",
+                  meta_att and meta_att[0]["sizeBytes"] == len(body) and len(meta_att[0]["sha256"]) == 64)
+    dl = agent.get(f"{BASE}/api/attachments/{att['id']}")
+    ok_all &= rec("K-03", "附件", "下载附件并校验摘要", "下载成功且摘要与入库一致",
+                  f"{len(dl.content)} 字节，摘要一致={hashlib.sha256(dl.content).hexdigest() == meta_att[0]['sha256']}",
+                  dl.status_code == 200
+                  and hashlib.sha256(dl.content).hexdigest() == meta_att[0]["sha256"])
+    bad = agent.post(f"{BASE}/api/tickets/{t_att['id']}/attachments",
+                     files={"file": ("恶意.exe", io.BytesIO(b"MZ"), "application/octet-stream")})
+    ok_all &= rec("K-04", "附件", "上传非法类型（exe）", "400 拒绝", f"HTTP {bad.status_code}", bad.status_code == 400)
+    other_cust = session("cus02")
+    cd = other_cust.get(f"{BASE}/api/attachments/{att['id']}")
+    ok_all &= rec("K-05", "附件", "其他客户下载本单附件", "403/404 拒绝", f"HTTP {cd.status_code}",
+                  cd.status_code in (403, 404))
+
     # ------------------------------------------------------------ 生成记录文档
     write_doc(rate1, rate3, positive_total, hit3, miss_cases, wrong_cases, no_match_cases,
               summary, manual_service, manual_closed, manual_avg)
