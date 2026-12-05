@@ -1,0 +1,14 @@
+# 统一换行与编码，避免 Windows/Linux 克隆后中文乱码
+* text=auto eol=lf
+
+# Windows 批处理必须是 CRLF，否则 cmd 解析异常（本项目已踩过坑）
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# 二进制
+*.jar binary
+*.docx binary
+*.pdf binary
+*.xlsx binary
+*.png binary
+*.jpg binary
