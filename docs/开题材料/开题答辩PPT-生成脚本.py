@@ -4,7 +4,9 @@
 设计：深墨蓝 + 青/珊瑚双强调色；封面与收尾为深色页，内容页为浅色版式；
 每页按内容单独排版（状态机图、责任段甘特、架构分层、技术路线链、16 周里程碑、KPI 卡）。
 """
+import os
 import sys
+
 from pptx import Presentation
 from pptx.util import Inches, Pt
 from pptx.dml.color import RGBColor
@@ -13,6 +15,9 @@ from pptx.enum.shapes import MSO_SHAPE, MSO_CONNECTOR
 from pptx.oxml.ns import qn
 from pptx.chart.data import CategoryChartData
 from pptx.enum.chart import XL_CHART_TYPE, XL_LEGEND_POSITION
+
+REPO_URL = 'https://github.com/sb20050323-bit/lab-ticket-system'
+REPO_SHORT = 'github.com/sb20050323-bit/lab-ticket-system'
 
 W, H = 13.333, 7.5
 NAVY  = RGBColor(0x0B, 0x25, 0x45)
@@ -163,6 +168,17 @@ def header(slide, idx, section, title, tsize=25):
                                           align=PP_ALIGN.RIGHT)])
 
 
+def make_qr(out_png, url=REPO_URL):
+    """生成仓库二维码（需要 segno；没装就返回 None，PPT 仍能生成）。"""
+    try:
+        import segno
+    except ImportError:
+        return None
+    qr = segno.make(url, error='m')
+    qr.save(out_png, scale=12, border=1, dark='#0B2545', light='#FFFFFF')
+    return out_png
+
+
 def blank(prs, fill=WHITE):
     s = prs.slides.add_slide(prs.slide_layouts[6])
     bg(s, fill)
@@ -182,6 +198,7 @@ def card(slide, x, y, w, h, accent=None, fill=WHITE, edge=LINE):
 
 # ----------------------------------------------------------------- 构建
 def build(path):
+    qr_path = make_qr(os.path.join(os.path.dirname(os.path.abspath(path)), 'repo-qr.png'))
     prs = Presentation()
     prs.slide_width = Inches(W)
     prs.slide_height = Inches(H)
@@ -203,6 +220,9 @@ def build(path):
            S('MySQL 8.0', color=RGBColor(0x9D, 0xB8, 0xD6)),
            S(' · ', color=RGBColor(0x3E, 0x66, 0x96)),
            S('Vue 3', color=RGBColor(0x9D, 0xB8, 0xD6))], size=13)])
+    tx(s, 0.9, 4.30, 7.8, 0.34,
+       [P([S('代码仓库　', size=11.5, bold=True, color=RGBColor(0x5C, 0x7B, 0xA3)),
+           S(REPO_SHORT, size=11.5, color=RGBColor(0x3E, 0xD0, 0xBE))])])
     tx(s, 0.9, 5.95, 7.4, 0.9, [
         P('答辩人：沈博　　学号：2025250491012', size=12, color=RGBColor(0x8F, 0xA8, 0xC6)),
         P('指导教师：马岩　　北京联合大学机器人学院 · 人工智能', size=12, color=RGBColor(0x6F, 0x8A, 0xAC), sb=7),
@@ -216,6 +236,10 @@ def build(path):
         box(s, 9.56, yy + 0.065, 1.55, 0.075, fill=RGBColor(0x2A, 0x5D, 0x95))
         tx(s, 11.22, yy - 0.035, 1.05, 0.28, [P(ll, size=9, color=RGBColor(0x7F, 0x9D, 0xC0))])
     tx(s, 9.18, 4.52, 3.0, 0.3, [P('咨询 → 工单 → 责任段 → 知识', size=9.5, color=RGBColor(0x5C, 0x7B, 0xA3))])
+    if qr_path and os.path.exists(qr_path):
+        s.shapes.add_picture(qr_path, Inches(9.15), Inches(5.46), Inches(1.30), Inches(1.30))
+        tx(s, 10.62, 5.58, 2.0, 0.28, [P('扫码看代码仓库', size=10, bold=True, color=RGBColor(0x9D, 0xB8, 0xD6))])
+        tx(s, 10.62, 5.90, 2.0, 0.5, [P('公开仓库 · 可直接访问', size=8.5, color=RGBColor(0x5C, 0x7B, 0xA3))])
     note(s, '各位老师好，我汇报的题目是《实验室客户咨询与服务工单管理系统的设计与实现》。'
             '汇报分六个部分，大约 8 分钟，请老师批评指正。')
 
@@ -646,8 +670,9 @@ def build(path):
         P([S('如实说明　', size=11, bold=True, color=RGBColor(0x8F, 0xA8, 0xC6)),
            S('数据为教学模拟数据；检索为关键词匹配，候选仅供客服核对；未做并发压测。',
              size=11, color=RGBColor(0x9D, 0xB8, 0xD6))], sa=8),
-        P([S('仓库地址　', size=11, bold=True, color=RGBColor(0x8F, 0xA8, 0xC6)),
-           S('github.com/sb20050323-bit/lab-ticket-system', size=11, color=RGBColor(0x9D, 0xB8, 0xD6))]),
+        P([S('代码仓库　', size=12, bold=True, color=RGBColor(0x3E, 0xD0, 0xBE)),
+           S(REPO_SHORT, size=12, bold=True, color=WHITE),
+           S('　公开仓库，可直接访问', size=10, color=RGBColor(0x6F, 0x8A, 0xAC))]),
     ])
     tx(s, 0.9, 6.30, 8.0, 0.4, [P('谢谢！', size=20, bold=True, color=WHITE)])
     for i, (t1, c) in enumerate([('可跟踪', TEAL), ('可归责', AMBER), ('可复用', CORAL)]):
