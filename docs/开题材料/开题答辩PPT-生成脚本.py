@@ -204,8 +204,8 @@ def build(path):
            S(' · ', color=RGBColor(0x3E, 0x66, 0x96)),
            S('Vue 3', color=RGBColor(0x9D, 0xB8, 0xD6))], size=13)])
     tx(s, 0.9, 5.95, 7.4, 0.9, [
-        P('答辩人：（待填写）　　指导教师：（待填写）', size=12, color=RGBColor(0x8F, 0xA8, 0xC6)),
-        P('学院 / 专业：（待填写）　　2026 年 12 月', size=12, color=RGBColor(0x6F, 0x8A, 0xAC), sb=7),
+        P('答辩人：沈博　　学号：2025250491012', size=12, color=RGBColor(0x8F, 0xA8, 0xC6)),
+        P('指导教师：马岩　　北京联合大学机器人学院 · 人工智能', size=12, color=RGBColor(0x6F, 0x8A, 0xAC), sb=7),
     ])
     # 右侧工单卡图案
     box(s, 8.85, 1.62, 3.55, 3.72, fill=NAVY2, line=RGBColor(0x1D, 0x4A, 0x7D), lw=0.75)
